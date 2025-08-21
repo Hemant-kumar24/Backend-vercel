@@ -5,7 +5,7 @@ const razorpay = require("../config/razorpay"); // ✅ use existing instance
 const createOrder = async (req, res) => {
   try {
     const options = {
-      amount: 4999 * 100, // ₹4999 in paise
+      amount: 99 * 100, // ₹4999 in paise
       currency: "INR",
       receipt: `order_rcptid_${Date.now()}`,
     };
@@ -31,13 +31,28 @@ const verifyPayment = async (req, res) => {
   }
 
   try {
-    const adminId = req.user._id;
-    await Admin.findByIdAndUpdate(adminId, {
+    const adminId = req.admin._id || req.admin.id;
+    console.log("Admin ID for subscription:", adminId);
+    
+    const updatedAdmin = await Admin.findByIdAndUpdate(adminId, {
       isSubscribed: true,
       subscriptionDate: new Date(),
-    });
+    }, { new: true });
 
-    res.status(200).json({ message: "Payment verified and subscription updated" });
+    if (!updatedAdmin) {
+      return res.status(404).json({ message: "Admin not found" });
+    }
+
+    console.log("Subscription updated successfully for admin:", updatedAdmin.name);
+    res.status(200).json({ 
+      message: "Payment verified and subscription updated",
+      admin: {
+        name: updatedAdmin.name,
+        email: updatedAdmin.email,
+        isSubscribed: updatedAdmin.isSubscribed,
+        subscriptionDate: updatedAdmin.subscriptionDate
+      }
+    });
   } catch (err) {
     console.error("Subscription update failed:", err);
     res.status(500).json({ message: "Failed to update subscription" });

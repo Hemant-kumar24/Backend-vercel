@@ -13,7 +13,19 @@ const hostelSchema = new mongoose.Schema({
   totalRooms: String,
   availableRooms: String,
   amenities: [String],
-  image: String, // stores filename like 1690999-pg.jpg
+  image: String, // stores Cloudinary URL
+  
+  // Owner Information (can be provided directly or fetched from Admin)
+  ownerName: String,
+  ownerEmail: String,
+  ownerPhone: String,
+  
+  // Reference to Admin (Owner)
+  ownerId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Admin',
+    required: true
+  },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Hostel', hostelSchema);

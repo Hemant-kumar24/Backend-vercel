@@ -6,6 +6,11 @@ const adminSchema = new mongoose.Schema({
   password: String,
   role: { type: String, default: 'admin' },
 
+  // Additional owner details
+  phone: String,
+  address: String,
+  city: String,
+
   // Subscription fields
   isSubscribed: {
     type: Boolean,
